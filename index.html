@@ -1,1 +1,1746 @@
-   
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Geometry Adventures: Shape Builders & Line Detectors</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts for Friendly Look -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Nunito:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+    }
+    h1, h2, h3, .font-friendly {
+      font-family: 'Fredoka', sans-serif;
+    }
+    /* Pegboard dot styling */
+    .pegboard {
+      background-image: radial-gradient(#d6d3d1 3px, transparent 3px);
+      background-size: 36px 36px;
+      background-position: 18px 18px;
+    }
+    /* Scrollbar customized for garden theme */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #fafaf9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #87986a;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-stone-100 via-emerald-50/40 to-stone-100 min-h-screen text-stone-800 pb-6">
+
+  <!-- Header Banner (Tighter for Chromebook Screen Heights) -->
+  <header class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-emerald-600 text-stone-50 shadow-md py-3 px-4 text-center relative overflow-hidden">
+    <div class="absolute -left-10 -top-10 w-24 h-24 bg-white/5 rounded-full blur-lg pointer-events-none"></div>
+    <div class="absolute right-10 bottom-0 w-32 h-32 bg-amber-500/10 rounded-full blur-xl pointer-events-none"></div>
+    
+    <div class="max-w-4xl mx-auto relative z-10 flex flex-col md:flex-row items-center justify-center gap-2 md:gap-4">
+      <div class="bg-white/10 p-1.5 rounded-xl border border-white/20">
+        <!-- Minimalist clean plant/leaf geometry SVG -->
+        <svg class="w-8 h-8 text-amber-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M12 3c-4.5 0-8 3.5-8 8s8 10 8 10M12 3c4.5 0 8 3.5 8 8s-8 10-8 10"></path>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-2xl md:text-3xl font-bold tracking-wide drop-shadow-sm font-friendly">
+          Geometry Garden
+        </h1>
+        <p class="text-emerald-100 text-xs md:text-sm font-friendly opacity-90">
+          Build shapes, discover symmetry, and solve garden mysteries!
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Interactive Tabs (Slightly more compact for Chromebook layout) -->
+  <nav class="max-w-5xl mx-auto px-4 mt-3">
+    <div class="bg-stone-200/60 backdrop-blur rounded-xl p-1 flex flex-wrap gap-1 justify-center border border-stone-300/30">
+      <button onclick="switchTab('dictionary')" id="tab-tab-dictionary" class="tab-btn px-4 py-2 rounded-lg font-friendly text-sm font-semibold transition-all duration-200 flex items-center gap-2 bg-emerald-700 text-stone-50 shadow">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"></path></svg>
+        Dictionary
+      </button>
+      <button onclick="switchTab('geoboard')" id="tab-tab-geoboard" class="tab-btn px-4 py-2 rounded-lg font-friendly text-sm font-semibold transition-all duration-200 flex items-center gap-2 text-stone-600 hover:bg-stone-100">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
+        Shape Builder
+      </button>
+      <button onclick="switchTab('symmetry')" id="tab-tab-symmetry" class="tab-btn px-4 py-2 rounded-lg font-friendly text-sm font-semibold transition-all duration-200 flex items-center gap-2 text-stone-600 hover:bg-stone-100">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+        Symmetry folding
+      </button>
+      <button onclick="switchTab('detective')" id="tab-tab-detective" class="tab-btn px-4 py-2 rounded-lg font-friendly text-sm font-semibold transition-all duration-200 flex items-center gap-2 text-stone-600 hover:bg-stone-100">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        Detective Quest
+      </button>
+    </div>
+  </nav>
+
+  <main class="max-w-5xl mx-auto px-4 mt-3">
+    
+    <!-- ============================================== -->
+    <!-- TAB 1: VISUAL DICTIONARY -->
+    <!-- ============================================== -->
+    <section id="section-dictionary" class="tab-content block">
+      <!-- Category filters -->
+      <div class="flex justify-center gap-1.5 mb-4 flex-wrap">
+        <button onclick="filterDictionary('all')" class="dict-filter active-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">All Concepts</button>
+        <button onclick="filterDictionary('lines')" class="dict-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-stone-600 border border-stone-200 hover:bg-stone-50">Lines</button>
+        <button onclick="filterDictionary('triangles')" class="dict-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-stone-600 border border-stone-200 hover:bg-stone-50">Triangles</button>
+        <button onclick="filterDictionary('quadrilaterals')" class="dict-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-stone-600 border border-stone-200 hover:bg-stone-50">Quadrilaterals</button>
+        <button onclick="filterDictionary('symmetry')" class="dict-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-stone-600 border border-stone-200 hover:bg-stone-50">Symmetry</button>
+      </div>
+
+      <!-- Dictionary Grid -->
+      <div id="dictionary-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Dynamic Cards -->
+      </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- TAB 2: GEOBOARD BUILDER -->
+    <!-- ============================================== -->
+    <section id="section-geoboard" class="tab-content hidden">
+      <div class="bg-white rounded-2xl p-4 shadow-md border border-stone-200 grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        <!-- Left Side: Geoboard Sandbox -->
+        <div class="lg:col-span-6 flex flex-col items-center">
+          <div class="w-full flex justify-between items-center mb-2">
+            <h3 class="text-lg font-bold text-stone-800 font-friendly">Geoboard Sandbox</h3>
+            <div class="flex gap-1.5">
+              <button onclick="resetGeoboard('triangle')" id="btn-mode-triangle" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-stone-50 shadow">
+                Triangle (3 Pegs)
+              </button>
+              <button onclick="resetGeoboard('quad')" id="btn-mode-quad" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-200 text-stone-700 hover:bg-stone-300">
+                Quadrilateral (4 Pegs)
+              </button>
+            </div>
+          </div>
+
+          <p class="text-stone-500 text-xs mb-3 self-start bg-stone-50 p-2 rounded-lg w-full border border-stone-200">
+            Drag the glowing teal vertices to stretch the band. Watch it snap perfectly onto grid pegs!
+          </p>
+
+          <!-- Compact Chromebook aspect wrapper -->
+          <div class="relative w-full max-w-[320px] aspect-square bg-stone-900 rounded-xl border-4 border-stone-800 shadow-lg p-2 overflow-hidden">
+            <svg id="geoboard-svg" class="w-full h-full cursor-crosshair select-none" viewBox="0 0 400 400">
+              <g id="geoboard-pegs"></g>
+              <polygon id="geoboard-shape" fill="rgba(16, 185, 129, 0.22)" stroke="#10b981" stroke-width="6" stroke-linejoin="round" />
+              <g id="geoboard-handles"></g>
+            </svg>
+          </div>
+
+          <div class="mt-3 flex gap-2">
+            <button onclick="snapAllPointsToGrid()" class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-lg text-xs font-semibold border border-emerald-200">
+              Align to Pegs
+            </button>
+            <button onclick="scramblePoints()" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-lg text-xs font-semibold border border-amber-200">
+              Generate Random Shape
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Side: Real-time Analysis & Concept hierarchy -->
+        <div class="lg:col-span-6 flex flex-col justify-between bg-stone-50 p-4 rounded-xl border border-stone-200">
+          <div>
+            <!-- Shape Name Announcement (Dynamic) -->
+            <div id="geoboard-result-card" class="bg-emerald-700 text-stone-50 rounded-xl p-3 mb-3 text-center shadow-sm">
+              <span class="text-[10px] uppercase font-bold tracking-widest text-emerald-200">Constructed Shape</span>
+              <h2 id="detected-shape-title" class="text-xl font-bold font-friendly mt-0.5">Isosceles Triangle</h2>
+            </div>
+
+            <!-- List of Properties Verified -->
+            <div class="space-y-2">
+              <h4 class="text-[11px] font-bold uppercase text-stone-500 tracking-wider">Geometric Rules Identified:</h4>
+              <ul id="shape-properties-list" class="space-y-1.5 text-xs text-stone-700">
+                <!-- Dynamic Items -->
+              </ul>
+            </div>
+
+            <!-- Hierarchy Insight Panel -->
+            <div id="hierarchy-insight-box" class="mt-3 bg-amber-50/60 border border-amber-200/80 rounded-xl p-3 text-stone-800">
+              <h4 class="text-amber-800 text-xs font-bold flex items-center gap-1.5 font-friendly">
+                Shape Hierarchy Secret
+              </h4>
+              <p id="hierarchy-insight-text" class="text-xs mt-1 leading-relaxed text-stone-600">
+                A square is a special kind of rectangle because it has all 4 square corners! But it's also a rhombus because all 4 sides are equal.
+              </p>
+            </div>
+          </div>
+
+          <!-- Quick Challenge Prompts -->
+          <div class="mt-4 pt-3 border-t border-stone-200">
+            <h4 class="text-xs font-bold text-stone-600 mb-1.5 font-friendly">Build Challenges:</h4>
+            <div id="geoboard-challenges" class="flex flex-wrap gap-1">
+              <!-- Generated Challenge tags -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- TAB 3: SYMMETRY LAB -->
+    <!-- ============================================== -->
+    <section id="section-symmetry" class="tab-content hidden">
+      <div class="bg-white rounded-2xl p-4 shadow-md border border-stone-200">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
+          
+          <!-- Control Panel (Left) -->
+          <div class="md:col-span-5 bg-stone-50 rounded-xl p-4 border border-stone-200 flex flex-col justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-stone-800 mb-2 font-friendly">1. Choose a Shape:</h3>
+              <div class="grid grid-cols-2 gap-1.5 mb-4" id="symmetry-shape-selector">
+                <!-- Programmatically generated shapes selection buttons -->
+              </div>
+
+              <h3 class="text-sm font-bold text-stone-800 mb-2 font-friendly">2. Pick a Folding Line:</h3>
+              <div class="space-y-1.5 mb-4 text-xs">
+                <button onclick="setSymmetryAxis('vertical')" id="axis-vertical" class="w-full flex justify-between items-center px-3 py-2 bg-emerald-700 text-stone-50 rounded-lg font-semibold border border-emerald-700">
+                  <span>Vertical (Up & Down)</span>
+                  <span class="text-[10px] bg-emerald-900 px-1.5 py-0.5 rounded text-white">Active</span>
+                </button>
+                <button onclick="setSymmetryAxis('horizontal')" id="axis-horizontal" class="w-full flex justify-between items-center px-3 py-2 bg-white text-stone-700 rounded-lg font-semibold border border-stone-200 hover:bg-stone-100">
+                  <span>Horizontal (Left & Right)</span>
+                  <span class="text-[10px] text-stone-400">Off</span>
+                </button>
+                <button onclick="setSymmetryAxis('diagonal')" id="axis-diagonal" class="w-full flex justify-between items-center px-3 py-2 bg-white text-stone-700 rounded-lg font-semibold border border-stone-200 hover:bg-stone-100">
+                  <span>Diagonal (Corner-to-Corner)</span>
+                  <span class="text-[10px] text-stone-400">Off</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="space-y-2 mt-2">
+              <button id="btn-fold-action" onclick="performFold()" class="w-full py-3 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-stone-50 font-friendly text-lg font-bold rounded-xl shadow transition-all">
+                Fold Along Line
+              </button>
+              <button onclick="resetSymmetryLab()" class="w-full py-1.5 bg-stone-200 hover:bg-stone-300 text-stone-700 font-bold rounded-lg text-xs">
+                Reset Shape
+              </button>
+            </div>
+          </div>
+
+          <!-- Canvas Display (Right) -->
+          <div class="md:col-span-7 bg-stone-900 rounded-2xl p-4 flex flex-col justify-center items-center relative min-h-[300px] shadow-inner overflow-hidden">
+            <!-- Results Alert Overlays (Flat/Organic style, no emojis) -->
+            <div id="symmetry-result-banner" class="absolute inset-0 bg-emerald-950/95 z-20 flex flex-col items-center justify-center p-4 text-center opacity-0 pointer-events-none transition-all duration-300">
+              <h2 id="symmetry-result-title" class="text-2xl font-bold text-stone-50 font-friendly">Perfect Match!</h2>
+              <p id="symmetry-result-desc" class="text-emerald-200 text-xs max-w-sm mt-1">
+                Both halves lined up with no overlap. This is a true line of symmetry!
+              </p>
+              <button onclick="dismissSymmetryBanner()" class="mt-4 px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold text-xs transition-all">
+                Try Another Fold
+              </button>
+            </div>
+
+            <div id="symmetry-fail-banner" class="absolute inset-0 bg-amber-950/95 z-20 flex flex-col items-center justify-center p-4 text-center opacity-0 pointer-events-none transition-all duration-300">
+              <h2 class="text-2xl font-bold text-stone-50 font-friendly">No Match</h2>
+              <p class="text-amber-200 text-xs max-w-sm mt-1">
+                When folded, the edges did not line up perfectly. This line is NOT a line of symmetry.
+              </p>
+              <button onclick="dismissSymmetryBanner()" class="mt-4 px-4 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-semibold text-xs transition-all">
+                Try Another Fold
+              </button>
+            </div>
+
+            <!-- SVG Container -->
+            <div class="w-full max-w-[240px] aspect-square relative flex justify-center items-center">
+              <svg id="symmetry-svg" class="w-full h-full" viewBox="0 0 300 300">
+                <defs>
+                  <clipPath id="clip-half-vertical-left">
+                    <rect x="0" y="0" width="150" height="300" />
+                  </clipPath>
+                  <clipPath id="clip-half-vertical-right">
+                    <rect x="150" y="0" width="150" height="300" />
+                  </clipPath>
+                  <clipPath id="clip-half-horizontal-top">
+                    <rect x="0" y="0" width="300" height="150" />
+                  </clipPath>
+                  <clipPath id="clip-half-horizontal-bottom">
+                    <rect x="0" y="150" width="300" height="150" />
+                  </clipPath>
+                  <clipPath id="clip-half-diagonal-topleft">
+                    <polygon points="0,0 300,0 0,300" />
+                  </clipPath>
+                  <clipPath id="clip-half-diagonal-bottomright">
+                    <polygon points="300,300 300,0 0,300" />
+                  </clipPath>
+                </defs>
+
+                <!-- Grid lines -->
+                <g stroke="#ffffff" stroke-opacity="0.05" stroke-width="1">
+                  <line x1="0" y1="150" x2="300" y2="150" />
+                  <line x1="150" y1="0" x2="150" y2="300" />
+                </g>
+
+                <!-- Static Half -->
+                <g id="underlay-group" class="transition-all duration-700"></g>
+
+                <!-- Animating Folding Half -->
+                <g id="foldable-group" style="transform-origin: 150px 150px; transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);"></g>
+
+                <!-- Guideline -->
+                <line id="symmetry-axis-line" x1="150" y1="0" x2="150" y2="300" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6 4" />
+              </svg>
+            </div>
+
+            <p class="text-[10px] text-stone-400 mt-2 text-center">
+              The dotted amber line shows your current folding mirror axis.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- TAB 4: SHAPE DETECTIVE QUEST (17-QUESTION BANK) -->
+    <!-- ============================================== -->
+    <section id="section-detective" class="tab-content hidden">
+      <div class="bg-white rounded-2xl p-4 shadow-md border border-stone-200 max-w-2xl mx-auto">
+        <!-- Detective Header -->
+        <div class="flex items-center gap-3 border-b border-stone-200 pb-3 mb-3">
+          <div class="p-2 bg-emerald-100 rounded-xl text-emerald-800">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-xl font-bold text-stone-800 font-friendly">Shape Detective Academy</h2>
+            <p class="text-xs text-stone-500">Master every single geometry concept to earn your badge!</p>
+          </div>
+        </div>
+
+        <!-- Progress Tracker -->
+        <div class="mb-3">
+          <div class="flex justify-between text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-1">
+            <span>Detective Rank: <strong id="detective-rank" class="text-emerald-700">Novice Scout</strong></span>
+            <span>Case <strong id="current-question-num">1</strong> of <strong id="total-questions-num">17</strong></span>
+          </div>
+          <div class="w-full bg-stone-100 rounded-full h-2 overflow-hidden flex">
+            <div id="quest-progress-bar" class="bg-emerald-600 h-full transition-all duration-300" style="width: 5%;"></div>
+          </div>
+        </div>
+
+        <!-- Question Display Screen -->
+        <div id="quiz-question-container" class="bg-stone-50 rounded-xl p-4 border border-stone-200 mb-3">
+          <div class="text-[10px] font-bold text-emerald-800 uppercase bg-emerald-100 rounded px-2 py-0.5 inline-block mb-2" id="quest-category">
+            CATEGORY
+          </div>
+          
+          <h3 id="quest-question-text" class="text-md md:text-lg font-bold text-stone-800 font-friendly leading-snug mb-3">
+            Question
+          </h3>
+
+          <!-- Visual Helper Graphic -->
+          <div id="quest-visual-container" class="my-3 p-3 bg-white rounded-lg border border-stone-200/50 flex justify-center items-center">
+            <!-- Dynamic helper graphic injected here -->
+          </div>
+        </div>
+
+        <!-- Multi Choice Options list -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2" id="quiz-answers-grid">
+          <!-- Dynamically injected choices -->
+        </div>
+
+        <!-- Explainer Overlay/Next Step Panel -->
+        <div id="quiz-feedback-panel" class="mt-4 bg-stone-100 border border-stone-200 rounded-xl p-4 hidden">
+          <div class="flex items-start gap-3">
+            <div class="p-1 bg-emerald-100 text-emerald-800 rounded">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <div class="flex-1">
+              <h4 id="quiz-feedback-title" class="text-emerald-800 font-bold text-sm font-friendly">Correct!</h4>
+              <p id="quiz-feedback-text" class="text-stone-600 text-xs mt-1 leading-relaxed">
+                Feedback text here.
+              </p>
+              <button onclick="goToNextQuestion()" class="mt-3 px-4 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-stone-50 rounded-lg font-bold text-xs shadow transition-all">
+                Next Case
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Completion Panel -->
+        <div id="quiz-completion-panel" class="hidden text-center py-6">
+          <div class="inline-block p-4 bg-amber-50 rounded-full border-2 border-amber-200 text-amber-500 mb-3">
+            <svg class="w-12 h-12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+          </div>
+          <h2 class="text-2xl font-bold text-stone-800 font-friendly mb-1">Detective Training Completed!</h2>
+          <p class="text-stone-600 text-xs max-w-sm mx-auto mb-4">
+            Outstanding! You have solved all 17 cases and correctly classified every geometric concept.
+          </p>
+          
+          <div class="bg-stone-50 border border-stone-200 rounded-xl p-4 max-w-sm mx-auto mb-4 text-xs">
+            <h3 class="font-bold text-stone-700 font-friendly mb-2">Detective Report Card</h3>
+            <div class="flex justify-between text-stone-600 border-b border-stone-200 py-1.5">
+              <span>Cases Solved:</span>
+              <strong class="text-emerald-700">17 / 17</strong>
+            </div>
+            <div class="flex justify-between text-stone-600 py-1.5">
+              <span>Earned Status:</span>
+              <strong class="text-emerald-600 uppercase" id="report-rank">Chief Master of Geometry</strong>
+            </div>
+          </div>
+
+          <button onclick="resetQuizGame()" class="px-6 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-friendly font-bold rounded-xl text-sm shadow transition-all">
+            Play Quest Again
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Sound Engine -->
+  <script>
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    function playSound(type) {
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+      
+      if (type === 'click') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(80, now + 0.1);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.linearRampToValueAtTime(0.01, now + 0.1);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      } else if (type === 'success') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(440, now); // A4
+        osc.frequency.setValueAtTime(554.37, now + 0.08); // C#5
+        osc.frequency.setValueAtTime(659.25, now + 0.16); // E5
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.linearRampToValueAtTime(0.01, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      } else if (type === 'fail') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.linearRampToValueAtTime(90, now + 0.2);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.linearRampToValueAtTime(0.01, now + 0.2);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      } else if (type === 'fold') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(600, now + 0.4);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+        osc.start(now);
+        osc.stop(now + 0.4);
+      }
+    }
+  </script>
+
+  <!-- Data Structures -->
+  <script>
+    const dictionaryItems = [
+      {
+        id: "parallel_lines",
+        category: "lines",
+        name: "Parallel Lines",
+        definition: "Lines that run side-by-side like garden pathways or train tracks. They stay the same distance apart and never cross.",
+        visual: `
+          <svg class="w-full h-24" viewBox="0 0 200 100">
+            <line x1="30" y1="30" x2="170" y2="30" stroke="#047857" stroke-width="4" />
+            <line x1="30" y1="70" x2="170" y2="70" stroke="#047857" stroke-width="4" />
+            <line x1="70" y1="30" x2="70" y2="70" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="3 3" />
+            <line x1="130" y1="30" x2="130" y2="70" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="3 3" />
+          </svg>
+        `,
+        fact: "They can go on forever and will never touch each other!"
+      },
+      {
+        id: "perpendicular_lines",
+        category: "lines",
+        name: "Perpendicular Lines",
+        definition: "Lines that cross and make perfect square corners (exactly like the corner of a book or an L-shape!).",
+        visual: `
+          <svg class="w-full h-24" viewBox="0 0 200 100">
+            <line x1="20" y1="80" x2="180" y2="80" stroke="#047857" stroke-width="4" />
+            <line x1="100" y1="10" x2="100" y2="90" stroke="#047857" stroke-width="4" />
+            <rect x="100" y="65" width="15" height="15" fill="none" stroke="#ea580c" stroke-width="2" />
+          </svg>
+        `,
+        fact: "The corner where they meet is called a 'Right Angle', measuring exactly 90 degrees."
+      },
+      {
+        id: "intersecting_lines",
+        category: "lines",
+        name: "Intersecting Lines",
+        definition: "Lines that cross paths at one single point. They can cross at any angle, like a giant X shape.",
+        visual: `
+          <svg class="w-full h-24" viewBox="0 0 200 100">
+            <line x1="30" y1="15" x2="170" y2="85" stroke="#047857" stroke-width="4" />
+            <line x1="30" y1="85" x2="170" y2="15" stroke="#047857" stroke-width="4" />
+            <circle cx="100" cy="50" r="5" fill="#ea580c" />
+          </svg>
+        `,
+        fact: "Perpendicular lines are actually special types of intersecting lines that cross perfectly straight!"
+      },
+      {
+        id: "right_triangle",
+        category: "triangles",
+        name: "Right Triangle",
+        definition: "A triangle with exactly one perfect square corner (right angle). It looks like a sandwich sliced diagonally!",
+        visual: `
+          <svg class="w-full h-24" viewBox="0 0 200 100">
+            <polygon points="70,20 70,80 150,80" fill="none" stroke="#0369a1" stroke-width="4" />
+            <rect x="70" y="70" width="10" height="10" fill="none" stroke="#ea580c" stroke-width="1.5" />
+          </svg>
+        `,
+        fact: "You can never have more than one right angle in any triangle."
+      },
+      {
+        id: "obtuse_triangle",
+        category: "triangles",
+        name: "Obtuse Triangle",
+        definition: "A triangle with one wide, open angle that is bigger than a standard square book corner.",
+        visual: `
+          <svg class="w-full h-24" viewBox="0 0 200 100">
+            <polygon points="40,75 110,75 170,30" fill="none" stroke="#0369a1" stroke-width="4" />
+            <path d="M 95,75 A 15,15 0 0,0 118,63" fill="none" stroke="#ea580c" stroke-width="2" />
+          </svg>
+        `,
+        fact: "'Obtuse' means sleepy or dull. The other two angles are always small and sharp!"
+      },
+      {
+        id: "acute_triangle",
+        category: "triangles",
+        name: "Acute Triangle",
+        definition: "A triangle where all three corners are small and sharp (smaller than a book corner).",
+        visual: `
+          <svg class="w-full h-24" viewBox="0 0 200 100">
+            <polygon points="100,20 55,80 145,80" fill="none" stroke="#0369a1" stroke-width="4" />
+          </svg>
+        `,
+        fact: "Think of them as 'a-cute' little triangle because all the corners are so small!"
+      },
+      {
+        id: "equilateral_triangle",
+        category: "triangles",
+        name: "Equilateral Triangle",
+        definition: "A triangle where all three sides are exactly the same length. It is perfectly balanced.",
+        visual: `
+          <svg class="w-full h-24" viewBox="0 0 200 100">
+            <polygon points="100,20 52,80 148,80" fill="none" stroke="#0369a1" stroke-width="4" />
+            <line x1="72" y1="46" x2="79" y2="52" stroke="#ea580c" stroke-width="2" />
+            <line x1="121" y1="52" x2="128" y2="46" stroke="#ea580c" stroke-width="2" />
+            <line x1="100" y1="76" x2="100" y2="84" stroke="#ea580c" stroke-width="2" />
+          </svg>
+        `,
+        fact: "Because all sides are equal, all three angles are also exactly equal!"
+      },
+      {
+        id: "isosceles_triangle",
+        category: "triangles",
+        name: "Isosceles Triangle",
+        definition: "A triangle with at least two sides that are identical in length. It stands tall like a slice of pizza.",
+        visual: `
+          <svg class="w-full h-24" viewBox="0 0 200 100">
+            <polygon points="100,15 65,85 135,85" fill="none" stroke="#0369a1" stroke-width="4" />
+            <line x1="78" y1="46" x2="87" y2="49" stroke="#ea580c" stroke-width="2" />
+            <line x1="113" y1="49" x2="122" y2="46" stroke="#ea580c" stroke-width="2" />
+          </svg>
+        `,
+        fact: "The word has Greek roots that mean 'equal legs' standing on a base."
+      },
+      {
+        id: "scalene_triangle",
+        category: "triangles",
+        name: "Scalene Triangle",
+        definition: "A triangle where all three sides are completely different lengths, and all three angles are different sizes.",
+        visual: `
+          <svg class="w-full h-24" viewBox="0 0 200 100">
+            <polygon points="70,20 40,80 160,70" fill="none" stroke="#0369a1" stroke-width="4" />
+          </svg>
+        `,
+        fact: "Nothing matches on this shape, it is completely uneven!"
+      },
+      {
+        id: "quadrilateral",
+        category: "quadrilaterals",
+        name: "Quadrilateral",
+        definition: "Any flat shape with exactly 4 straight sides. This is the master family name for squares, rectangles, and kites.",
+        visual: `
+          <svg class="w-full h-24" viewBox="0 0 200 100">
+            <polygon points="45,20 155,15 170,75 35,80" fill="none" stroke="#15803d" stroke-width="4" />
+          </svg>
+        `,
+        fact: "'Quad' means four, and 'lateral' means side. Any shape with 4 sides is in this club!"
+      },
+      {
+        id: "parallelogram",
+        category: "quadrilaterals",
+        name: "Parallelogram",
+        definition: "A quadrilateral with two pairs of parallel sides. It looks like a rectangle leaning in a light breeze.",
+        visual: `
+          <svg class="w-full h-24" viewBox="0 0 200 100">
+            <polygon points="60,25 160,25 140,75 40,75" fill="none" stroke="#15803d" stroke-width="4" />
+          </svg>
+        `,
+        fact: "Its opposite sides are always parallel and exactly equal in length."
+      },
+      {
+        id: "rectangle",
+        category: "quadrilaterals",
+        name: "Rectangle",
+        definition: "A special parallelogram with 4 perfect square corners. Its opposite sides run parallel and match in length.",
+        visual: `
+          <svg class="w-full h-24" viewBox="0 0 200 100">
+            <polygon points="45,20 155,20 155,80 45,80" fill="none" stroke="#15803d" stroke-width="4" />
+            <rect x="45" y="20" width="10" height="10" fill="none" stroke="#ea580c" stroke-width="1.5" />
+            <rect x="145" y="20" width="10" height="10" fill="none" stroke="#ea580c" stroke-width="1.5" />
+            <rect x="145" y="70" width="10" height="10" fill="none" stroke="#ea580c" stroke-width="1.5" />
+            <rect x="45" y="70" width="10" height="10" fill="none" stroke="#ea580c" stroke-width="1.5" />
+          </svg>
+        `,
+        fact: "Because its opposite sides are parallel, rectangles are *always* parallelograms too!"
+      },
+      {
+        id: "rhombus",
+        category: "quadrilaterals",
+        name: "Rhombus",
+        definition: "A parallelogram where all four sides are exactly the same length. It looks like a diamond shape.",
+        visual: `
+          <svg class="w-full h-24" viewBox="0 0 200 100">
+            <polygon points="100,10 150,50 100,90 50,50" fill="none" stroke="#15803d" stroke-width="4" />
+          </svg>
+        `,
+        fact: "A rhombus is basically a tilted square. Its opposite sides are parallel."
+      },
+      {
+        id: "square",
+        category: "quadrilaterals",
+        name: "Square",
+        definition: "The ultimate geometry champion! It has 4 equal sides AND 4 perfect square corners. It is a rectangle, rhombus, and parallelogram all in one!",
+        visual: `
+          <svg class="w-full h-24" viewBox="0 0 200 100">
+            <rect x="70" y="20" width="60" height="60" fill="none" stroke="#15803d" stroke-width="4" />
+            <rect x="70" y="20" width="10" height="10" fill="none" stroke="#ea580c" stroke-width="1.5" />
+            <rect x="120" y="20" width="10" height="10" fill="none" stroke="#ea580c" stroke-width="1.5" />
+            <rect x="120" y="70" width="10" height="10" fill="none" stroke="#ea580c" stroke-width="1.5" />
+            <rect x="70" y="70" width="10" height="10" fill="none" stroke="#ea580c" stroke-width="1.5" />
+          </svg>
+        `,
+        fact: "Every single square fits the rules to be a rectangle, but not all rectangles have the 4 equal sides to be a square!"
+      },
+      {
+        id: "trapezoid",
+        category: "quadrilaterals",
+        name: "Trapezoid",
+        definition: "A 4-sided shape with exactly ONE pair of parallel sides (usually the top and bottom). The other two sides lean inwards.",
+        visual: `
+          <svg class="w-full h-24" viewBox="0 0 200 100">
+            <polygon points="60,25 140,25 170,75 30,75" fill="none" stroke="#15803d" stroke-width="4" />
+          </svg>
+        `,
+        fact: "The parallel top and bottom are called the 'bases' of the trapezoid."
+      },
+      {
+        id: "line_symmetric",
+        category: "symmetry",
+        name: "Line Symmetric",
+        definition: "A shape is symmetric if it can be folded over a single straight line to make both halves match up perfectly.",
+        visual: `
+          <svg class="w-full h-24" viewBox="0 0 200 100">
+            <path d="M100,25 C80,5 50,15 50,45 C50,70 100,90 100,90 C100,90 150,70 150,45 C150,15 120,5 100,25 Z" fill="none" stroke="#b91c1c" stroke-width="4" />
+            <line x1="100" y1="5" x2="100" y2="95" stroke="#78716c" stroke-width="2" stroke-dasharray="6 4" />
+          </svg>
+        `,
+        fact: "If you folded this heart along the dotted line, both halves would merge without sticking out!"
+      },
+      {
+        id: "line_of_symmetry",
+        category: "symmetry",
+        name: "Line of Symmetry",
+        definition: "The exact line where you fold a symmetric shape to make both sides align perfectly, behaving like a mirror.",
+        visual: `
+          <svg class="w-full h-24" viewBox="0 0 200 100">
+            <polygon points="70,15 130,15 130,85 70,85" fill="none" stroke="#b91c1c" stroke-width="3" />
+            <line x1="100" y1="5" x2="100" y2="95" stroke="#047857" stroke-width="3" stroke-dasharray="6 4" />
+          </svg>
+        `,
+        fact: "Some shapes have many lines of symmetry (a square has 4, and a circle has infinite lines of symmetry!)."
+      }
+    ];
+
+    function renderDictionary(filter = 'all') {
+      const grid = document.getElementById('dictionary-grid');
+      grid.innerHTML = '';
+
+      const filtered = filter === 'all' 
+        ? dictionaryItems 
+        : dictionaryItems.filter(item => item.category === filter);
+
+      filtered.forEach(item => {
+        let borderTheme = "border-emerald-100 hover:border-emerald-300";
+        let headerColor = "text-emerald-800 bg-emerald-50";
+        
+        if (item.category === "triangles") {
+          borderTheme = "border-sky-100 hover:border-sky-300";
+          headerColor = "text-sky-800 bg-sky-50";
+        } else if (item.category === "quadrilaterals") {
+          borderTheme = "border-amber-100 hover:border-amber-300";
+          headerColor = "text-amber-800 bg-amber-50";
+        } else if (item.category === "symmetry") {
+          borderTheme = "border-stone-200 hover:border-stone-400";
+          headerColor = "text-stone-800 bg-stone-100";
+        }
+
+        const card = document.createElement('div');
+        card.className = `bg-white rounded-2xl p-4 shadow-sm border ${borderTheme} transition-all duration-200 flex flex-col justify-between`;
+        card.innerHTML = `
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${headerColor}">
+                ${item.category}
+              </span>
+            </div>
+            <h3 class="text-lg font-bold text-stone-800 font-friendly mb-1">${item.name}</h3>
+            
+            <div class="bg-stone-50 rounded-xl p-3 my-2 border border-stone-100 flex items-center justify-center">
+              ${item.visual}
+            </div>
+
+            <p class="text-stone-600 text-xs leading-relaxed mb-3">
+              ${item.definition}
+            </p>
+          </div>
+
+          <div class="bg-emerald-50/50 border border-emerald-100 rounded-lg p-2.5 text-[11px] text-emerald-900 flex gap-1.5 items-start">
+            <span class="font-bold">🌿</span>
+            <div>
+              <strong>Shape Secret:</strong> ${item.fact}
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function filterDictionary(cat) {
+      playSound('click');
+      document.querySelectorAll('.dict-filter').forEach(btn => {
+        btn.classList.remove('active-filter', 'bg-emerald-100', 'text-emerald-800', 'border-emerald-300');
+        btn.classList.add('bg-white', 'text-stone-600', 'border-stone-200');
+      });
+
+      const currentBtn = event.currentTarget;
+      currentBtn.classList.add('active-filter', 'bg-emerald-100', 'text-emerald-800', 'border-emerald-300');
+      currentBtn.classList.remove('bg-white', 'text-stone-600', 'border-stone-200');
+
+      renderDictionary(cat);
+    }
+  </script>
+
+  <!-- Navigation -->
+  <script>
+    function switchTab(tabId) {
+      playSound('click');
+      document.querySelectorAll('.tab-content').forEach(sect => {
+        sect.classList.add('hidden');
+        sect.classList.remove('block');
+      });
+
+      const targetSec = document.getElementById(`section-${tabId}`);
+      if (targetSec) {
+        targetSec.classList.remove('hidden');
+        targetSec.classList.add('block');
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-emerald-700', 'text-stone-50', 'shadow');
+        btn.classList.add('text-stone-600', 'hover:bg-stone-100');
+      });
+
+      const activeBtn = document.getElementById(`tab-tab-${tabId}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-stone-600', 'hover:bg-stone-100');
+        activeBtn.classList.add('bg-emerald-700', 'text-stone-50', 'shadow');
+      }
+
+      if (tabId === 'geoboard') {
+        setTimeout(initGeoboard, 50);
+      } else if (tabId === 'symmetry') {
+        setTimeout(initSymmetryLab, 50);
+      } else if (tabId === 'detective') {
+        setTimeout(initQuizGame, 50);
+      }
+    }
+  </script>
+
+  <!-- TAB 2: GEOBOARD CODE -->
+  <script>
+    let geoboardPoints = [];
+    let geoboardMode = 'quad';
+    let draggingIndex = -1;
+    const gridSpacing = 55; // Slightly reduced spacing for Chromebooks
+    const offsetFactor = 60;
+
+    const coordinateGridPoints = [];
+    for(let i=0; i<6; i++) {
+      for(let j=0; j<6; j++) {
+        coordinateGridPoints.push({
+          x: offsetFactor + i * gridSpacing,
+          y: offsetFactor + j * gridSpacing,
+          gridX: i,
+          gridY: j
+        });
+      }
+    }
+
+    function initGeoboard() {
+      const pegsGroup = document.getElementById('geoboard-pegs');
+      pegsGroup.innerHTML = '';
+      
+      coordinateGridPoints.forEach(peg => {
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", peg.x);
+        circle.setAttribute("cy", peg.y);
+        circle.setAttribute("r", 3.5);
+        circle.setAttribute("fill", "#a8a29e");
+        pegsGroup.appendChild(circle);
+      });
+
+      if (geoboardPoints.length === 0) {
+        resetGeoboard(geoboardMode);
+      } else {
+        updateGeoboardVisuals();
+      }
+
+      setupSVGDragEvents();
+      renderGeoboardChallenges();
+    }
+
+    function resetGeoboard(mode) {
+      playSound('click');
+      geoboardMode = mode;
+      
+      const btnTri = document.getElementById('btn-mode-triangle');
+      const btnQuad = document.getElementById('btn-mode-quad');
+      if (mode === 'triangle') {
+        btnTri.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-stone-50 shadow";
+        btnQuad.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-200 text-stone-700 hover:bg-stone-300";
+        geoboardPoints = [
+          { x: offsetFactor + 1*gridSpacing, y: offsetFactor + 1*gridSpacing },
+          { x: offsetFactor + 1*gridSpacing, y: offsetFactor + 4*gridSpacing },
+          { x: offsetFactor + 4*gridSpacing, y: offsetFactor + 4*gridSpacing }
+        ];
+      } else {
+        btnQuad.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-stone-50 shadow";
+        btnTri.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-200 text-stone-700 hover:bg-stone-300";
+        geoboardPoints = [
+          { x: offsetFactor + 1*gridSpacing, y: offsetFactor + 1*gridSpacing },
+          { x: offsetFactor + 4*gridSpacing, y: offsetFactor + 1*gridSpacing },
+          { x: offsetFactor + 4*gridSpacing, y: offsetFactor + 3*gridSpacing },
+          { x: offsetFactor + 1*gridSpacing, y: offsetFactor + 3*gridSpacing }
+        ];
+      }
+      updateGeoboardVisuals();
+    }
+
+    function scramblePoints() {
+      playSound('click');
+      geoboardPoints = [];
+      const numPoints = geoboardMode === 'triangle' ? 3 : 4;
+      const usedKeys = new Set();
+      
+      while(geoboardPoints.length < numPoints) {
+        const randPeg = coordinateGridPoints[Math.floor(Math.random() * coordinateGridPoints.length)];
+        const key = `${randPeg.gridX},${randPeg.gridY}`;
+        if (!usedKeys.has(key)) {
+          usedKeys.add(key);
+          geoboardPoints.push({ x: randPeg.x, y: randPeg.y });
+        }
+      }
+      if (geoboardMode === 'quad') {
+        sortPointsClockwise();
+      }
+      updateGeoboardVisuals();
+    }
+
+    function sortPointsClockwise() {
+      const cx = geoboardPoints.reduce((sum, p) => sum + p.x, 0) / geoboardPoints.length;
+      const cy = geoboardPoints.reduce((sum, p) => sum + p.y, 0) / geoboardPoints.length;
+      geoboardPoints.sort((a, b) => {
+        return Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx);
+      });
+    }
+
+    function updateGeoboardVisuals() {
+      const polygon = document.getElementById('geoboard-shape');
+      const handlesGroup = document.getElementById('geoboard-handles');
+      const pointsStr = geoboardPoints.map(p => `${p.x},${p.y}`).join(' ');
+      polygon.setAttribute("points", pointsStr);
+
+      handlesGroup.innerHTML = '';
+      geoboardPoints.forEach((p, idx) => {
+        const hitArea = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        hitArea.setAttribute("cx", p.x);
+        hitArea.setAttribute("cy", p.y);
+        hitArea.setAttribute("r", 20);
+        hitArea.setAttribute("fill", "transparent");
+        hitArea.setAttribute("class", "cursor-pointer");
+        hitArea.dataset.index = idx;
+        
+        const pegCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        pegCircle.setAttribute("cx", p.x);
+        pegCircle.setAttribute("cy", p.y);
+        pegCircle.setAttribute("r", 8);
+        pegCircle.setAttribute("fill", "#0f766e");
+        pegCircle.setAttribute("stroke", "#ffffff");
+        pegCircle.setAttribute("stroke-width", "2");
+        pegCircle.setAttribute("class", "pointer-events-none");
+        
+        const pin = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        pin.setAttribute("cx", p.x);
+        pin.setAttribute("cy", p.y);
+        pin.setAttribute("r", 2.5);
+        pin.setAttribute("fill", "#ffffff");
+        pin.setAttribute("class", "pointer-events-none");
+
+        handlesGroup.appendChild(hitArea);
+        handlesGroup.appendChild(pegCircle);
+        handlesGroup.appendChild(pin);
+      });
+
+      analyzeCurrentShape();
+    }
+
+    function setupSVGDragEvents() {
+      const svg = document.getElementById('geoboard-svg');
+      const getMouseCoords = (evt) => {
+        const rect = svg.getBoundingClientRect();
+        return {
+          x: (evt.clientX - rect.left) * (400 / rect.width),
+          y: (evt.clientY - rect.top) * (400 / rect.height)
+        };
+      };
+
+      const handleStart = (evt, index) => {
+        evt.preventDefault();
+        draggingIndex = index;
+      };
+
+      const handleMove = (evt) => {
+        if (draggingIndex === -1) return;
+        evt.preventDefault();
+        let clientX, clientY;
+        if (evt.touches) {
+          clientX = evt.touches[0].clientX;
+          clientY = evt.touches[0].clientY;
+        } else {
+          clientX = evt.clientX;
+          clientY = evt.clientY;
+        }
+
+        const coords = getMouseCoords({ clientX, clientY });
+        coords.x = Math.max(offsetFactor - 10, Math.min(offsetFactor + 5 * gridSpacing + 10, coords.x));
+        coords.y = Math.max(offsetFactor - 10, Math.min(offsetFactor + 5 * gridSpacing + 10, coords.y));
+
+        geoboardPoints[draggingIndex] = coords;
+        if (geoboardMode === 'quad') {
+          sortPointsClockwise();
+          const closestIdx = geoboardPoints.findIndex(p => Math.hypot(p.x - coords.x, p.y - coords.y) < 15);
+          if (closestIdx !== -1) draggingIndex = closestIdx;
+        }
+        updateGeoboardVisuals();
+      };
+
+      const handleEnd = () => {
+        if (draggingIndex !== -1) {
+          snapAllPointsToGrid();
+          draggingIndex = -1;
+          playSound('click');
+        }
+      };
+
+      svg.addEventListener('mousedown', (evt) => {
+        if (evt.target.dataset.index !== undefined) {
+          handleStart(evt, parseInt(evt.target.dataset.index));
+        }
+      });
+      window.addEventListener('mousemove', handleMove);
+      window.addEventListener('mouseup', handleEnd);
+
+      svg.addEventListener('touchstart', (evt) => {
+        if (evt.target.dataset.index !== undefined) {
+          handleStart(evt, parseInt(evt.target.dataset.index));
+        }
+      }, { passive: false });
+      window.addEventListener('touchmove', handleMove, { passive: false });
+      window.addEventListener('touchend', handleEnd);
+    }
+
+    function snapAllPointsToGrid() {
+      geoboardPoints = geoboardPoints.map(p => {
+        let nearestPeg = coordinateGridPoints[0];
+        let minDist = Math.hypot(p.x - nearestPeg.x, p.y - nearestPeg.y);
+        coordinateGridPoints.forEach(peg => {
+          const d = Math.hypot(p.x - peg.x, p.y - peg.y);
+          if (d < minDist) {
+            minDist = d;
+            nearestPeg = peg;
+          }
+        });
+        return { x: nearestPeg.x, y: nearestPeg.y };
+      });
+      if (geoboardMode === 'quad') {
+        sortPointsClockwise();
+      }
+      updateGeoboardVisuals();
+    }
+
+    function analyzeCurrentShape() {
+      const titleEl = document.getElementById('detected-shape-title');
+      const propertiesList = document.getElementById('shape-properties-list');
+      const insightText = document.getElementById('hierarchy-insight-text');
+      const resultCard = document.getElementById('geoboard-result-card');
+
+      propertiesList.innerHTML = '';
+      
+      const pts = geoboardPoints.map(p => {
+        return {
+          x: Math.round((p.x - offsetFactor) / gridSpacing),
+          y: Math.round((p.y - offsetFactor) / gridSpacing)
+        };
+      });
+
+      if (geoboardMode === 'triangle') {
+        const [A, B, C] = pts;
+        const dSqAB = Math.pow(B.x - A.x, 2) + Math.pow(B.y - A.y, 2);
+        const dSqBC = Math.pow(C.x - B.x, 2) + Math.pow(C.y - B.y, 2);
+        const dSqCA = Math.pow(A.x - C.x, 2) + Math.pow(A.y - C.y, 2);
+
+        const sideAB = Math.sqrt(dSqAB);
+        const sideBC = Math.sqrt(dSqBC);
+        const sideCA = Math.sqrt(dSqCA);
+
+        let sideType = "Scalene";
+        let sideDesc = "All 3 sides have different lengths.";
+
+        const tolerance = 0.22;
+        if (Math.abs(sideAB - sideBC) < tolerance && Math.abs(sideBC - sideCA) < tolerance && Math.abs(sideCA - sideAB) < tolerance) {
+          sideType = "Equilateral";
+          sideDesc = "All 3 sides are equal in length.";
+        } else if (dSqAB === dSqBC || dSqBC === dSqCA || dSqCA === dSqAB) {
+          sideType = "Isosceles";
+          sideDesc = "At least 2 sides match in length.";
+        }
+
+        const vecAB = { x: B.x - A.x, y: B.y - A.y };
+        const vecBC = { x: C.x - B.x, y: C.y - B.y };
+        const vecCA = { x: A.x - C.x, y: A.y - C.y };
+
+        const dotA = vecAB.x * (-vecCA.x) + vecAB.y * (-vecCA.y);
+        const dotB = (-vecAB.x) * vecBC.x + (-vecAB.y) * vecBC.y;
+        const dotC = (-vecBC.x) * vecCA.x + (-vecBC.y) * vecCA.y;
+
+        const dots = [dotA, dotB, dotC];
+        let angleType = "Acute";
+        let angleDesc = "All 3 corners are sharp (smaller than 90 degrees).";
+
+        if (dots.some(d => d === 0)) {
+          angleType = "Right";
+          angleDesc = "Exactly one 90-degree square corner (right angle).";
+        } else if (dots.some(d => d < 0)) {
+          angleType = "Obtuse";
+          angleDesc = "Exactly one wide, sleepy angle (greater than 90 degrees).";
+        }
+
+        const finalName = `${sideType} ${angleType} Triangle`;
+        titleEl.textContent = finalName;
+        resultCard.className = "bg-emerald-700 text-stone-50 rounded-xl p-3 mb-3 text-center shadow-sm";
+
+        addPropItem("Sides Type:", sideDesc, true);
+        addPropItem("Angles Type:", angleDesc, true);
+
+        insightText.textContent = `You built an ${finalName.toLowerCase()}! Triangles are always classified in two separate ways: by side lengths and by corner angles.`;
+
+      } else {
+        const [A, B, C, D] = pts;
+        const vecAB = { x: B.x - A.x, y: B.y - A.y };
+        const vecBC = { x: C.x - B.x, y: C.y - B.y };
+        const vecCD = { x: D.x - C.x, y: D.y - C.y };
+        const vecDA = { x: A.x - D.x, y: A.y - D.y };
+
+        const lenSqAB = vecAB.x*vecAB.x + vecAB.y*vecAB.y;
+        const lenSqBC = vecBC.x*vecBC.x + vecBC.y*vecBC.y;
+        const lenSqCD = vecCD.x*vecCD.x + vecCD.y*vecCD.y;
+        const lenSqDA = vecDA.x*vecDA.x + vecDA.y*vecDA.y;
+
+        const isParallelAB_CD = (vecAB.x * vecCD.y - vecAB.y * vecCD.x) === 0;
+        const isParallelBC_DA = (vecBC.x * vecDA.y - vecBC.y * vecDA.x) === 0;
+        const parallelPairsCount = (isParallelAB_CD ? 1 : 0) + (isParallelBC_DA ? 1 : 0);
+
+        const isRightA = (vecAB.x * (-vecDA.x) + vecAB.y * (-vecDA.y)) === 0;
+        const isRightB = ((-vecAB.x) * vecBC.x + (-vecAB.y) * vecBC.y) === 0;
+        const isRightC = ((-vecBC.x) * vecCD.x + (-vecBC.y) * vecCD.y) === 0;
+        const isRightD = ((-vecCD.x) * vecDA.x + (-vecCD.y) * vecDA.y) === 0;
+        const has4RightAngles = isRightA && isRightB && isRightC && isRightD;
+
+        const allSidesEqual = (lenSqAB === lenSqBC) && (lenSqBC === lenSqCD) && (lenSqCD === lenSqDA);
+
+        let name = "Quadrilateral";
+        let hierarchyReason = "This is a simple flat shape with exactly 4 straight sides.";
+        resultCard.className = "bg-teal-700 text-stone-50 rounded-xl p-3 mb-3 text-center shadow-sm";
+
+        addPropItem("4 Sides", "Exactly 4 straight line segments connected.", true);
+
+        if (parallelPairsCount === 2) {
+          addPropItem("Parallel Opposites", "Both sets of opposite sides are parallel.", true);
+          if (has4RightAngles && allSidesEqual) {
+            name = "Square";
+            hierarchyReason = "A Square has both 4 equal sides and 4 right angles. It satisfies ALL rules to be a Rectangle, a Rhombus, a Parallelogram, and a Quadrilateral!";
+          } else if (has4RightAngles) {
+            name = "Rectangle";
+            hierarchyReason = "A Rectangle has 4 right angles. Since its opposite sides are parallel, it is also a Parallelogram! It is not a square because all 4 sides are not equal.";
+          } else if (allSidesEqual) {
+            name = "Rhombus";
+            hierarchyReason = "A Rhombus has 4 equal sides. It's a special Parallelogram! If you straighten its corners to 90 degrees, it becomes a Square.";
+          } else {
+            name = "Parallelogram";
+            hierarchyReason = "Opposite sides are parallel and matching in length. It looks like a tilted rectangle!";
+          }
+        } else if (parallelPairsCount === 1) {
+          name = "Trapezoid";
+          addPropItem("1 Parallel Pair", "Exactly one pair of parallel sides (bases).", true);
+          hierarchyReason = "A Trapezoid only has one pair of parallel sides, so it can never be a Parallelogram.";
+        } else {
+          addPropItem("No Parallel Sides", "No opposite sides run in the exact same direction.", false);
+        }
+
+        if (has4RightAngles) {
+          addPropItem("4 Square Corners", "Every corner forms a perfect 90-degree angle.", true);
+        }
+
+        titleEl.textContent = name;
+        insightText.textContent = hierarchyReason;
+      }
+
+      updateChallengeStatus(titleEl.textContent);
+    }
+
+    function addPropItem(label, desc, isTrue) {
+      const li = document.createElement('li');
+      li.className = "flex items-start gap-1.5 bg-white p-1.5 rounded-lg border border-stone-200 shadow-sm";
+      li.innerHTML = `
+        <span class="text-xs">${isTrue ? '✓' : '✗'}</span>
+        <div>
+          <strong class="text-stone-800 text-[11px]">${label}</strong> 
+          <span class="text-stone-500 text-[10px] block">${desc}</span>
+        </div>
+      `;
+      document.getElementById('shape-properties-list').appendChild(li);
+    }
+
+    const geoboardChallengesList = [
+      { id: 'task-rect', name: 'Rectangle', done: false },
+      { id: 'task-sq', name: 'Square', done: false },
+      { id: 'task-rhomb', name: 'Rhombus', done: false },
+      { id: 'task-trap', name: 'Trapezoid', done: false },
+      { id: 'task-rtri', name: 'Right Triangle', done: false },
+      { id: 'task-isoc', name: 'Isosceles', done: false }
+    ];
+
+    function renderGeoboardChallenges() {
+      const container = document.getElementById('geoboard-challenges');
+      container.innerHTML = '';
+      geoboardChallengesList.forEach(c => {
+        const span = document.createElement('span');
+        span.id = c.id;
+        span.className = `px-2.5 py-1 rounded-full text-[10px] font-bold transition-all border ${
+          c.done 
+            ? 'bg-emerald-100 text-emerald-800 border-emerald-300 line-through' 
+            : 'bg-white text-stone-600 border-stone-300'
+        }`;
+        span.textContent = (c.done ? '✓ ' : '★ ') + c.name;
+        container.appendChild(span);
+      });
+    }
+
+    function updateChallengeStatus(detectedName) {
+      let changed = false;
+      geoboardChallengesList.forEach(c => {
+        if (!c.done && detectedName.toLowerCase().includes(c.name.toLowerCase())) {
+          c.done = true;
+          changed = true;
+          playSound('success');
+        }
+      });
+      if (changed) renderGeoboardChallenges();
+    }
+  </script>
+
+  <!-- TAB 3: SYMMETRY LAB -->
+  <script>
+    let symmetryShapes = [
+      {
+        id: "heart",
+        name: "Leaf Pattern",
+        path: "M150,85 C110,40 50,60 50,110 C50,160 150,225 150,225 C150,225 250,160 250,110 C250,60 190,40 150,85 Z",
+        color: "#059669",
+        vertical: true,
+        horizontal: false,
+        diagonal: false
+      },
+      {
+        id: "star",
+        name: "Star Flower",
+        path: "M150,35 L180,110 L260,110 L195,155 L220,230 L150,185 L80,230 L105,155 L40,110 L120,110 Z",
+        color: "#d97706",
+        vertical: true,
+        horizontal: false,
+        diagonal: false
+      },
+      {
+        id: "rect",
+        name: "Rect Garden Bed",
+        path: "M60,80 L240,80 L240,220 L60,220 Z",
+        color: "#2563eb",
+        vertical: true,
+        horizontal: true,
+        diagonal: false
+      },
+      {
+        id: "square",
+        name: "Square Planter",
+        path: "M75,75 L225,75 L225,225 L75,225 Z",
+        color: "#16a34a",
+        vertical: true,
+        horizontal: true,
+        diagonal: true
+      },
+      {
+        id: "butterfly",
+        name: "Wings Symmetry",
+        path: "M150,130 C120,70 80,100 110,135 C80,165 110,215 150,170 C150,170 150,170 150,170 C150,170 150,170 150,170 C190,215 220,165 190,135 C220,100 180,70 150,130 Z",
+        color: "#db2777",
+        vertical: true,
+        horizontal: false,
+        diagonal: false
+      }
+    ];
+
+    let currentSymmetryShape = symmetryShapes[0];
+    let currentSymmetryAxis = 'vertical';
+    let isFolded = false;
+
+    function initSymmetryLab() {
+      const selector = document.getElementById('symmetry-shape-selector');
+      selector.innerHTML = '';
+      
+      symmetryShapes.forEach(shape => {
+        const btn = document.createElement('button');
+        btn.onclick = () => selectSymmetryShape(shape.id);
+        const isActive = currentSymmetryShape.id === shape.id;
+        btn.className = `p-1.5 text-xs font-bold rounded-lg border transition-all ${
+          isActive 
+            ? 'bg-emerald-50 border-emerald-500 text-emerald-800' 
+            : 'bg-white border-stone-200 text-stone-700 hover:bg-stone-50'
+        }`;
+        btn.textContent = shape.name;
+        selector.appendChild(btn);
+      });
+
+      drawSymmetryShapes();
+    }
+
+    function selectSymmetryShape(shapeId) {
+      playSound('click');
+      currentSymmetryShape = symmetryShapes.find(s => s.id === shapeId);
+      isFolded = false;
+      document.getElementById('btn-fold-action').textContent = "Fold Along Line";
+      initSymmetryLab();
+    }
+
+    function setSymmetryAxis(axis) {
+      playSound('click');
+      currentSymmetryAxis = axis;
+      isFolded = false;
+      document.getElementById('btn-fold-action').textContent = "Fold Along Line";
+
+      ['vertical', 'horizontal', 'diagonal'].forEach(ax => {
+        const btn = document.getElementById(`axis-${ax}`);
+        const indicator = btn.querySelector('span:last-child');
+        if (ax === axis) {
+          btn.className = "w-full flex justify-between items-center px-3 py-2 bg-emerald-700 text-stone-50 rounded-lg font-semibold border border-emerald-700 shadow-sm";
+          indicator.className = "text-[9px] bg-emerald-900 px-1.5 py-0.5 rounded text-white";
+          indicator.textContent = "Active";
+        } else {
+          btn.className = "w-full flex justify-between items-center px-3 py-2 bg-white text-stone-700 rounded-lg font-semibold border border-stone-200 hover:bg-stone-50 transition-all";
+          indicator.className = "text-[9px] text-stone-400";
+          indicator.textContent = "Off";
+        }
+      });
+
+      const axisLine = document.getElementById('symmetry-axis-line');
+      if (axis === 'vertical') {
+        axisLine.setAttribute("x1", 150); axisLine.setAttribute("y1", 0);
+        axisLine.setAttribute("x2", 150); axisLine.setAttribute("y2", 300);
+      } else if (axis === 'horizontal') {
+        axisLine.setAttribute("x1", 0); axisLine.setAttribute("y1", 150);
+        axisLine.setAttribute("x2", 300); axisLine.setAttribute("y2", 150);
+      } else {
+        axisLine.setAttribute("x1", 0); axisLine.setAttribute("y1", 0);
+        axisLine.setAttribute("x2", 300); axisLine.setAttribute("y2", 300);
+      }
+
+      drawSymmetryShapes();
+    }
+
+    function drawSymmetryShapes() {
+      const underlay = document.getElementById('underlay-group');
+      const foldable = document.getElementById('foldable-group');
+      underlay.innerHTML = '';
+      foldable.innerHTML = '';
+      foldable.style.transform = `scale(1, 1) rotate(0deg)`;
+
+      let clipStatic = '';
+      let clipFold = '';
+
+      if (currentSymmetryAxis === 'vertical') {
+        clipStatic = 'url(#clip-half-vertical-left)';
+        clipFold = 'url(#clip-half-vertical-right)';
+      } else if (currentSymmetryAxis === 'horizontal') {
+        clipStatic = 'url(#clip-half-horizontal-top)';
+        clipFold = 'url(#clip-half-horizontal-bottom)';
+      } else {
+        clipStatic = 'url(#clip-half-diagonal-topleft)';
+        clipFold = 'url(#clip-half-diagonal-bottomright)';
+      }
+
+      const baseShapeStatic = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      baseShapeStatic.setAttribute("d", currentSymmetryShape.path);
+      baseShapeStatic.setAttribute("fill", currentSymmetryShape.color);
+      baseShapeStatic.setAttribute("opacity", "0.7");
+      baseShapeStatic.setAttribute("clip-path", clipStatic);
+      underlay.appendChild(baseShapeStatic);
+
+      const baseShapeFoldable = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      baseShapeFoldable.setAttribute("d", currentSymmetryShape.path);
+      baseShapeFoldable.setAttribute("fill", currentSymmetryShape.color);
+      baseShapeFoldable.setAttribute("clip-path", clipFold);
+      foldable.appendChild(baseShapeFoldable);
+    }
+
+    function performFold() {
+      const foldable = document.getElementById('foldable-group');
+      
+      if (!isFolded) {
+        playSound('fold');
+        isFolded = true;
+        document.getElementById('btn-fold-action').textContent = "Unfold Shape";
+
+        if (currentSymmetryAxis === 'vertical') {
+          foldable.style.transform = `scaleX(-1) translate(-300px, 0px)`;
+        } else if (currentSymmetryAxis === 'horizontal') {
+          foldable.style.transform = `scaleY(-1) translate(0px, -300px)`;
+        } else {
+          foldable.style.transform = `scale(-1, -1) rotate(90deg) translate(-300px, 0px)`;
+        }
+
+        setTimeout(() => {
+          const success = currentSymmetryShape[currentSymmetryAxis];
+          if (success) {
+            playSound('success');
+            const banner = document.getElementById('symmetry-result-banner');
+            banner.classList.remove('opacity-0', 'pointer-events-none');
+          } else {
+            playSound('fail');
+            const banner = document.getElementById('symmetry-fail-banner');
+            banner.classList.remove('opacity-0', 'pointer-events-none');
+          }
+        }, 800);
+
+      } else {
+        playSound('click');
+        isFolded = false;
+        document.getElementById('btn-fold-action').textContent = "Fold Along Line";
+        foldable.style.transform = `scale(1,1) rotate(0deg) translate(0px,0px)`;
+      }
+    }
+
+    function dismissSymmetryBanner() {
+      playSound('click');
+      document.getElementById('symmetry-result-banner').classList.add('opacity-0', 'pointer-events-none');
+      document.getElementById('symmetry-fail-banner').classList.add('opacity-0', 'pointer-events-none');
+      isFolded = false;
+      document.getElementById('btn-fold-action').textContent = "Fold Along Line";
+      document.getElementById('foldable-group').style.transform = `scale(1,1) rotate(0deg) translate(0px,0px)`;
+    }
+
+    function resetSymmetryLab() {
+      dismissSymmetryBanner();
+      setSymmetryAxis('vertical');
+    }
+  </script>
+
+  <!-- TAB 4: SHAPE DETECTIVE QUEST (17 COMPREHENSIVE QUESTIONS) -->
+  <script>
+    const quizCases = [
+      {
+        category: "LINES",
+        question: "1. These garden pathways run side-by-side. They never cross each other and stay the exact same distance apart. What kind of lines are they?",
+        visual: `
+          <svg class="w-full max-w-[200px] h-16" viewBox="0 0 200 100">
+            <line x1="20" y1="30" x2="180" y2="30" stroke="#047857" stroke-width="5" />
+            <line x1="20" y1="70" x2="180" y2="70" stroke="#047857" stroke-width="5" />
+          </svg>
+        `,
+        answers: ["Intersecting Lines", "Parallel Lines", "Perpendicular Lines", "Symmetric Lines"],
+        correctIndex: 1,
+        feedback: "Correct! Parallel lines run parallel forever (like train tracks) and never touch."
+      },
+      {
+        category: "LINES",
+        question: "2. The borders of these two flowerbeds cross each other to make a perfect square 90-degree corner. What word describes them?",
+        visual: `
+          <svg class="w-full max-w-[200px] h-16" viewBox="0 0 200 100">
+            <line x1="20" y1="80" x2="180" y2="80" stroke="#047857" stroke-width="5" />
+            <line x1="100" y1="10" x2="100" y2="90" stroke="#047857" stroke-width="5" />
+            <rect x="100" y="65" width="15" height="15" fill="none" stroke="#ea580c" stroke-width="2" />
+          </svg>
+        `,
+        answers: ["Parallel Lines", "Perpendicular Lines", "Only Intersecting", "Symmetric Lines"],
+        correctIndex: 1,
+        feedback: "Yes! Perpendicular lines intersect at a perfect right angle (90 degrees)."
+      },
+      {
+        category: "LINES",
+        question: "3. Two lines cross at a single point, like an 'X'. They do not make square corners. What are they called?",
+        visual: `
+          <svg class="w-full max-w-[200px] h-16" viewBox="0 0 200 100">
+            <line x1="30" y1="20" x2="170" y2="80" stroke="#047857" stroke-width="5" />
+            <line x1="30" y1="80" x2="170" y2="20" stroke="#047857" stroke-width="5" />
+          </svg>
+        `,
+        answers: ["Parallel Lines", "Symmetry Lines", "Intersecting Lines", "Line Segment"],
+        correctIndex: 2,
+        feedback: "Spot on! Intersecting lines cross paths at exactly one shared point."
+      },
+      {
+        category: "TRIANGLES",
+        question: "4. A triangle has exactly one corner that forms a perfect 90-degree right corner. What is its name?",
+        visual: `
+          <svg class="w-full max-w-[200px] h-16" viewBox="0 0 200 100">
+            <polygon points="80,15 80,85 150,85" fill="none" stroke="#0369a1" stroke-width="4" />
+            <rect x="80" y="75" width="10" height="10" fill="none" stroke="#ea580c" stroke-width="2" />
+          </svg>
+        `,
+        answers: ["Obtuse Triangle", "Right Triangle", "Acute Triangle", "Equilateral Triangle"],
+        correctIndex: 1,
+        feedback: "Awesome! Having exactly one 90° right corner makes it a Right Triangle."
+      },
+      {
+        category: "TRIANGLES",
+        question: "5. A triangle has one wide, sleepy angle that is larger than a standard book corner. What classification is this?",
+        visual: `
+          <svg class="w-full max-w-[200px] h-16" viewBox="0 0 200 100">
+            <polygon points="40,75 110,75 170,30" fill="none" stroke="#0369a1" stroke-width="4" />
+          </svg>
+        `,
+        answers: ["Acute Triangle", "Right Triangle", "Obtuse Triangle", "Equilateral Triangle"],
+        correctIndex: 2,
+        feedback: "Perfect! An Obtuse Triangle has one angle that is wider than a square corner."
+      },
+      {
+        category: "TRIANGLES",
+        question: "6. All three corners of this tiny triangular leaf are small, sharp, and narrow. What kind of triangle is this?",
+        visual: `
+          <svg class="w-full max-w-[200px] h-16" viewBox="0 0 200 100">
+            <polygon points="100,20 60,80 140,80" fill="none" stroke="#0369a1" stroke-width="4" />
+          </svg>
+        `,
+        answers: ["Acute Triangle", "Obtuse Triangle", "Right Triangle", "Scalene Triangle"],
+        correctIndex: 0,
+        feedback: "Excellent! An Acute Triangle has three angles that are all smaller than a square corner."
+      },
+      {
+        category: "TRIANGLES",
+        question: "7. All three sides of this triangle are perfectly identical in length. What is its name?",
+        visual: `
+          <svg class="w-full max-w-[200px] h-16" viewBox="0 0 200 100">
+            <polygon points="100,20 52,80 148,80" fill="none" stroke="#0369a1" stroke-width="4" />
+          </svg>
+        `,
+        answers: ["Isosceles Triangle", "Scalene Triangle", "Equilateral Triangle", "Right Triangle"],
+        correctIndex: 2,
+        feedback: "Exactly! 'Equi-' means equal and 'lateral' means side. An Equilateral Triangle is perfectly balanced."
+      },
+      {
+        category: "TRIANGLES",
+        question: "8. A triangle stands tall on two matching sides of equal length. Its third side is different. What is its name?",
+        visual: `
+          <svg class="w-full max-w-[200px] h-16" viewBox="0 0 200 100">
+            <polygon points="100,15 65,85 135,85" fill="none" stroke="#0369a1" stroke-width="4" />
+          </svg>
+        `,
+        answers: ["Equilateral Triangle", "Isosceles Triangle", "Scalene Triangle", "Obtuse Triangle"],
+        correctIndex: 1,
+        feedback: "Correct! An Isosceles Triangle has at least two sides of equal length."
+      },
+      {
+        category: "TRIANGLES",
+        question: "9. A triangle has three sides that are all completely different lengths. What is its name?",
+        visual: `
+          <svg class="w-full max-w-[200px] h-16" viewBox="0 0 200 100">
+            <polygon points="70,15 45,85 155,75" fill="none" stroke="#0369a1" stroke-width="4" />
+          </svg>
+        `,
+        answers: ["Scalene Triangle", "Isosceles Triangle", "Equilateral Triangle", "Right Triangle"],
+        correctIndex: 0,
+        feedback: "Well done! A Scalene Triangle is asymmetrical, meaning all sides have different lengths."
+      },
+      {
+        category: "QUADRILATERALS",
+        question: "10. Which is the master family club name for ANY flat, closed shape with exactly 4 straight sides?",
+        visual: `
+          <svg class="w-full max-w-[200px] h-16" viewBox="0 0 200 100">
+            <polygon points="40,25 150,15 170,80 30,75" fill="none" stroke="#15803d" stroke-width="4" />
+          </svg>
+        `,
+        answers: ["Triangle", "Hexagon", "Quadrilateral", "Pentagon"],
+        correctIndex: 2,
+        feedback: "'Quad' means four, and 'lateral' means side. A Quadrilateral is any 4-sided flat shape."
+      },
+      {
+        category: "QUADRILATERALS",
+        question: "11. A 4-sided shape has opposite sides that run in the exact same direction (two pairs of parallel sides). What is it called?",
+        visual: `
+          <svg class="w-full max-w-[200px] h-16" viewBox="0 0 200 100">
+            <polygon points="60,25 160,25 140,75 40,75" fill="none" stroke="#15803d" stroke-width="4" />
+          </svg>
+        `,
+        answers: ["Trapezoid", "Parallelogram", "Right Triangle", "Symmetric Line"],
+        correctIndex: 1,
+        feedback: "Correct! A Parallelogram has two pairs of opposite parallel sides."
+      },
+      {
+        category: "QUADRILATERALS",
+        question: "12. A special quadrilateral has 4 perfect square corners, but adjacent sides do NOT have to be equal. What is its name?",
+        visual: `
+          <svg class="w-full max-w-[200px] h-16" viewBox="0 0 200 100">
+            <rect x="40" y="25" width="120" height="50" fill="none" stroke="#15803d" stroke-width="4" />
+          </svg>
+        `,
+        answers: ["Trapezoid", "Rhombus", "Rectangle", "Right Triangle"],
+        correctIndex: 2,
+        feedback: "Yes! A Rectangle is any quadrilateral with four right angles."
+      },
+      {
+        category: "QUADRILATERALS",
+        question: "13. This 4-sided shape is tilted like a diamond. All four of its sides are equal in length, but its corners are not square. What is its name?",
+        visual: `
+          <svg class="w-full max-w-[200px] h-16" viewBox="0 0 200 100">
+            <polygon points="100,15 140,50 100,85 60,50" fill="none" stroke="#15803d" stroke-width="4" />
+          </svg>
+        `,
+        answers: ["Rhombus", "Rectangle", "Trapezoid", "Isosceles Triangle"],
+        correctIndex: 0,
+        feedback: "Fantastic! A Rhombus has all 4 sides equal. A square is a special rhombus with 90° corners."
+      },
+      {
+        category: "QUADRILATERALS",
+        question: "14. This shape is the VIP! It has 4 equal sides and 4 square corners. Is it a rectangle and a rhombus?",
+        visual: `
+          <svg class="w-full max-w-[200px] h-16" viewBox="0 0 200 100">
+            <rect x="70" y="20" width="60" height="60" fill="none" stroke="#15803d" stroke-width="4" />
+          </svg>
+        `,
+        answers: ["No, it is only a Square.", "Yes! A square is always a rectangle and a rhombus too."],
+        correctIndex: 1,
+        feedback: "Perfect! Since a Square fits all rules of both rectangles (4 right angles) and rhombuses (4 equal sides), it is both!"
+      },
+      {
+        category: "QUADRILATERALS",
+        question: "15. A 4-sided wooden planter box only has exactly ONE pair of opposite parallel sides. What is this shape called?",
+        visual: `
+          <svg class="w-full max-w-[200px] h-16" viewBox="0 0 200 100">
+            <polygon points="60,25 140,25 170,75 30,75" fill="none" stroke="#15803d" stroke-width="4" />
+          </svg>
+        `,
+        answers: ["Parallelogram", "Trapezoid", "Square", "Rectangle"],
+        correctIndex: 1,
+        feedback: "Superb! A Trapezoid only has exactly one pair of parallel sides."
+      },
+      {
+        category: "SYMMETRY",
+        question: "16. A leaf can be folded over a straight line so both halves line up perfectly. What word describes this property?",
+        visual: `
+          <svg class="w-full max-w-[200px] h-16" viewBox="0 0 200 100">
+            <path d="M100,25 C80,5 50,15 50,45 C50,70 100,90 100,90 C100,90 150,70 150,45 C150,15 120,5 100,25 Z" fill="none" stroke="#b91c1c" stroke-width="3" />
+            <line x1="100" y1="5" x2="100" y2="95" stroke="#78716c" stroke-width="2" stroke-dasharray="4 3" />
+          </svg>
+        `,
+        answers: ["Perpendicular", "Line Symmetric", "Parallel", "Scalene"],
+        correctIndex: 1,
+        feedback: "Yes! A shape is 'Line Symmetric' if a line divides it into two mirroring halves."
+      },
+      {
+        category: "SYMMETRY",
+        question: "17. What do you call the imaginary folding line that splits a symmetric shape exactly in half?",
+        visual: `
+          <svg class="w-full max-w-[200px] h-16" viewBox="0 0 200 100">
+            <line x1="100" y1="5" x2="100" y2="95" stroke="#047857" stroke-width="3" stroke-dasharray="6 4" />
+            <polygon points="70,15 130,15 130,85 70,85" fill="none" stroke="#b91c1c" stroke-width="2" />
+          </svg>
+        `,
+        answers: ["Parallel Track", "Line of Symmetry", "Vertex Pin", "Right Corner"],
+        correctIndex: 1,
+        feedback: "Brilliant! The line along which you fold a symmetric shape is the Line of Symmetry."
+      }
+    ];
+
+    let currentQuestIdx = 0;
+    let selectedAnswerIdx = -1;
+
+    function initQuizGame() {
+      currentQuestIdx = 0;
+      selectedAnswerIdx = -1;
+      
+      document.getElementById('quiz-completion-panel').classList.add('hidden');
+      document.getElementById('quiz-question-container').classList.remove('hidden');
+      document.getElementById('quiz-answers-grid').classList.remove('hidden');
+      document.getElementById('quiz-feedback-panel').classList.add('hidden');
+
+      showQuestQuestion();
+    }
+
+    function showQuestQuestion() {
+      selectedAnswerIdx = -1;
+      document.getElementById('quiz-feedback-panel').classList.add('hidden');
+      
+      const q = quizCases[currentQuestIdx];
+      
+      document.getElementById('current-question-num').textContent = currentQuestIdx + 1;
+      document.getElementById('total-questions-num').textContent = quizCases.length;
+      document.getElementById('quest-category').textContent = q.category;
+      document.getElementById('quest-question-text').textContent = q.question;
+      document.getElementById('quest-visual-container').innerHTML = q.visual;
+
+      const answersGrid = document.getElementById('quiz-answers-grid');
+      answersGrid.innerHTML = '';
+
+      q.answers.forEach((ans, idx) => {
+        const btn = document.createElement('button');
+        btn.onclick = () => selectQuizAnswer(idx);
+        btn.className = "w-full text-left p-3 rounded-xl border border-stone-200 hover:border-emerald-400 bg-white hover:bg-emerald-50/20 font-semibold transition-all flex items-center gap-2";
+        btn.innerHTML = `
+          <span class="w-6 h-6 rounded-full bg-stone-100 flex items-center justify-center font-bold text-stone-500 text-xs">${String.fromCharCode(65 + idx)}</span>
+          <span class="text-stone-700 text-xs leading-snug">${ans}</span>
+        `;
+        answersGrid.appendChild(btn);
+      });
+
+      const pct = ((currentQuestIdx + 1) / quizCases.length) * 100;
+      document.getElementById('quest-progress-bar').style.width = `${pct}%`;
+
+      let rank = "Novice Scout";
+      if (currentQuestIdx >= 4) rank = "Junior Tracker";
+      if (currentQuestIdx >= 9) rank = "Shape Investigator";
+      if (currentQuestIdx >= 14) rank = "Master Geometry Sleuth";
+      document.getElementById('detective-rank').textContent = rank;
+    }
+
+    function selectQuizAnswer(idx) {
+      if (selectedAnswerIdx !== -1) return;
+      selectedAnswerIdx = idx;
+
+      const q = quizCases[currentQuestIdx];
+      const isCorrect = idx === q.correctIndex;
+
+      const btns = document.getElementById('quiz-answers-grid').querySelectorAll('button');
+      
+      btns.forEach((btn, bIdx) => {
+        const labelNum = btn.querySelector('span:first-child');
+        if (bIdx === q.correctIndex) {
+          btn.className = "w-full text-left p-3 rounded-xl border-2 border-emerald-400 bg-emerald-50 font-semibold transition-all flex items-center gap-2";
+          labelNum.className = "w-6 h-6 rounded-full bg-emerald-600 flex items-center justify-center font-bold text-white text-xs";
+          labelNum.textContent = "✓";
+        } else if (bIdx === idx) {
+          btn.className = "w-full text-left p-3 rounded-xl border-2 border-amber-300 bg-amber-50 font-semibold transition-all flex items-center gap-2";
+          labelNum.className = "w-6 h-6 rounded-full bg-amber-500 flex items-center justify-center font-bold text-white text-xs";
+          labelNum.textContent = "✗";
+        } else {
+          btn.style.opacity = "0.5";
+        }
+      });
+
+      const fbPanel = document.getElementById('quiz-feedback-panel');
+      const fbTitle = document.getElementById('quiz-feedback-title');
+      const fbText = document.getElementById('quiz-feedback-text');
+
+      fbPanel.classList.remove('hidden');
+
+      if (isCorrect) {
+        playSound('success');
+        fbPanel.className = "mt-4 bg-emerald-50 border border-emerald-200 rounded-xl p-3";
+        fbTitle.className = "text-emerald-800 font-bold text-sm font-friendly";
+        fbTitle.textContent = "Correct Case Clue!";
+        fbText.textContent = q.feedback;
+      } else {
+        playSound('fail');
+        fbPanel.className = "mt-4 bg-amber-50 border border-amber-200 rounded-xl p-3";
+        fbTitle.className = "text-amber-800 font-bold text-sm font-friendly";
+        fbTitle.textContent = "Clue points elsewhere...";
+        fbText.textContent = q.feedback + " Remember this pattern for the final academy badge!";
+      }
+    }
+
+    function goToNextQuestion() {
+      playSound('click');
+      currentQuestIdx++;
+      
+      if (currentQuestIdx < quizCases.length) {
+        showQuestQuestion();
+      } else {
+        document.getElementById('quiz-question-container').classList.add('hidden');
+        document.getElementById('quiz-answers-grid').classList.add('hidden');
+        document.getElementById('quiz-feedback-panel').classList.add('hidden');
+        
+        const finalPanel = document.getElementById('quiz-completion-panel');
+        finalPanel.classList.remove('hidden');
+        playSound('success');
+      }
+    }
+
+    function resetQuizGame() {
+      initQuizGame();
+    }
+  </script>
+
+  <!-- Init script -->
+  <script>
+    window.onload = function() {
+      renderDictionary('all');
+    }
+  </script>
+</body>
+</html>   
